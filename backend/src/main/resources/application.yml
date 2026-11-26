@@ -1,0 +1,29 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: repair-eligibility-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/repair_app}
+    username: ${DB_USERNAME:repair_user}
+    password: ${DB_PASSWORD:repair_password}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:repair_user}
+    password: ${RABBITMQ_PASSWORD:repair_password}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
