@@ -20,4 +20,4 @@
 
 ## Status
 
-Initial ownership proposal – Pending team confirmation.
+Ownership allocation confirmed by all team members.
