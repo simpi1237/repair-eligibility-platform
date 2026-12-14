@@ -129,6 +129,7 @@ The system will support the following six roles as specified in the BRD.
 - Claim number generation must use a transaction-safe mechanism.
 - A branch and financial-year-specific counter will be maintained.
 - Concurrent claim registrations must be handled safely.
+- A claim must be refused if the associated plan's cover was not in force on the date of fault; the date of fault, not the claim registration date, determines cover eligibility.
 - If claim creation fails, the number allocation must roll back so that gaps are avoided.
 - Issued claim numbers must not be reused.
 
