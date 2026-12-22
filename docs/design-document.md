@@ -224,3 +224,83 @@ Every claim must follow the fixed sequence defined in BRD requirement R11.
 - Prepared by: Project Team
 - Reviewed by: Mentor
 - Approval Status: Pending
+## 7. Documents and Attachments
+
+### 7.1 Allowed File Types and Size Limit
+
+Based on BRD requirements R15 and R17, the system will support photographs, bills and PDF documents attached to claims.
+
+- Maximum file size: 8 MB per file.
+- Allowed photo formats: JPG, JPEG, PNG and WEBP.
+- Allowed bill formats: JPG, JPEG, PNG and PDF.
+- Allowed supporting document format: PDF.
+- The backend must validate the actual file content and file type, not only the file extension or submitted MIME type.
+- Files with unsupported formats or files exceeding the size limit must be rejected with a clear error message.
+- The allowed file types and size limit must be enforced on the server side.
+
+### 7.2 Required Documents by Claim Type
+
+The BRD requirement R16 states that every claim type must have a required-document list and that claims cannot move past the Approved stage until all required documents are present.
+
+The following document mapping is proposed for implementation and requires mentor confirmation.
+
+| Claim Type | Required Documents |
+|---|---|
+| EW – Extended Warranty | Invoice/Bill, Serial Number Plate Photo, Fault Photo |
+| ADLD – Accidental and Liquid Damage | Invoice/Bill, Serial Number Plate Photo, Damage Photo |
+| COMBO – Combined Cover | Invoice/Bill, Serial Number Plate Photo, Fault or Damage Photo according to the claim |
+
+### 7.3 Document Validation and Approval Rules
+
+- Each uploaded document must be linked to its claim and document category.
+- The backend must verify file size, actual file type and required document category.
+- Invalid files must be rejected with an error response.
+- The system must maintain a record of uploaded documents for each claim.
+- Before a claim moves to an Approved stage, the backend must verify that every required document for its claim type has been uploaded.
+- A claim with missing required documents must be refused from moving to the Approved stage.
+- Document validation must be enforced on the backend and cannot be bypassed through frontend requests.
+
+### 7.4 Open Questions and Assumptions
+
+- The 8 MB per-file limit and support for photos, bills and PDFs are confirmed by BRD R15.
+- Actual file type validation is required by BRD R17.
+- The exact required-document checklist for each claim type is not fully specified in BRD R16. The proposed mapping above requires mentor confirmation.
+- The policy for replacing or deleting an uploaded document requires further confirmation.
+## 8. Claim Documents and File Upload
+
+### 8.1 Supported File Types and Size Limit
+
+- The system will accept photos, bills/invoices and supporting PDF documents.
+- Allowed photo formats: JPG, JPEG, PNG and WEBP.
+- Allowed bill formats: JPG, JPEG, PNG and PDF.
+- Allowed supporting document format: PDF.
+- Maximum file size: 8 MB per file.
+- The server must validate file size and actual file content/type.
+- File extension and client-provided Content-Type alone must not be trusted.
+- Unsupported file types and oversized files must be rejected with a clear error message.
+
+### 8.2 Required Documents by Claim Type
+
+The following document mapping is a proposed implementation assumption pending mentor confirmation.
+
+| Claim Type | Required Documents |
+|---|---|
+| EW – Extended Warranty | Invoice/Bill, Serial Number Plate Photo, Fault Photo |
+| ADLD – Accidental/Liquid Damage | Invoice/Bill, Serial Number Plate Photo, Damage/Fault Photo |
+| COMBO – Combined Cover | Invoice/Bill, Serial Number Plate Photo, Fault/Damage Photo |
+
+### 8.3 Document Validation Rules
+
+- Each uploaded document must be associated with a claim.
+- The server must enforce the allowed file types and maximum file size.
+- The system must check that every required document for the claim type is uploaded.
+- A claim must not proceed to the approval stage until all required documents are present.
+- Missing documents must result in a validation error identifying the required document.
+- Uploaded documents must remain accessible only to authorised users belonging to the claim's organisation and branch.
+
+### 8.4 Open Questions / Assumptions
+
+- The exact required-document checklist for each claim type requires mentor confirmation.
+- Allowed file formats and the 8 MB per-file limit are proposed implementation rules.
+- Document storage location, retention period and deletion policy require confirmation.
+- Access permissions for viewing and downloading claim documents require confirmation.
