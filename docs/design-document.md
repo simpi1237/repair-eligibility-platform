@@ -304,3 +304,117 @@ The following document mapping is a proposed implementation assumption pending m
 - Allowed file formats and the 8 MB per-file limit are proposed implementation rules.
 - Document storage location, retention period and deletion policy require confirmation.
 - Access permissions for viewing and downloading claim documents require confirmation.
+## 9. Claim Payable Calculation Rules
+
+### 9.1 Estimate Lines
+
+- A repair estimate consists of separate parts and labour lines.
+- The system must retain each line's description and amount.
+- Labour charges must be checked against the applicable category rate card.
+- The total repair estimate is the sum of its parts and labour lines.
+- Labour charges exceeding the rate card require Technical Officer approval.
+
+### 9.2 Depreciated Value
+
+The appliance's age is calculated from the invoice date to the date of fault.
+
+The depreciated value is calculated using the following percentages:
+
+| Appliance age | Depreciated percentage |
+|---|---:|
+| Up to 12 months | 100% |
+| Above 12 and up to 24 months | 80% |
+| Above 24 and up to 36 months | 65% |
+| Above 36 and up to 48 months | 50% |
+| Above 48 months | 40% |
+
+Formula:
+
+`Depreciated Value = Invoice Value × Depreciation Percentage`
+
+### 9.3 Repair or Replacement Decision
+
+- Calculate 70% of the depreciated value.
+- If the repair estimate is strictly greater than 70% of the depreciated value, the appliance is Beyond Economic Repair (BER).
+- A BER claim cannot be approved for repair. A replacement voucher is offered.
+- An estimate equal to or below 70% does not meet the BRD's BER condition.
+
+### 9.4 Replacement Voucher
+
+Formula:
+
+`Voucher Amount = Depreciated Value − Total Already Paid on the Plan`
+
+The total paid must include previous payments relevant to the plan.
+
+### 9.5 Maximum Payment Limit
+
+- Total payments on a plan, including repair payments, must never exceed the original invoice value.
+- The server must check the remaining payable limit before approving a payment.
+- Concurrent approvals must not cause the plan's total payments to exceed the invoice value.
+
+### 9.6 Rounding Rule
+
+- All calculations must retain their decimal precision during intermediate steps.
+- Amounts must be rounded to whole rupees only at the end of the calculation.
+- The same rounding rule must be applied consistently by the backend and its tests.
+- The exact tie-breaking rounding mode must be confirmed because the BRD specifies rounding at the end but does not name a rounding mode.
+
+### 9.7 Approval Authority
+
+- Claims Executives can approve amounts up to ₹8,000.
+- Amounts above ₹8,000 and all replacement decisions require Technical Officer approval.
+
+### 9.8 Open Questions / Assumptions
+
+- The exact tie-breaking rounding mode requires confirmation.
+- The detailed line-level payable formula for individual parts and labour lines requires confirmation.
+- The three review cases and their input values must be recorded before implementation testing.
+- The applicable labour rate card must be obtained from the client.
+- ### 9.9 Hand Calculation Review Cases
+
+These cases are used to verify the server-side payable calculation.
+
+#### Case 1 — Repair Payable (Sample Service Job Sheet)
+
+| Estimate line | Estimated Amount | Approved Amount |
+|---|---:|---:|
+| Compressor (Part) | ₹6,800 | ₹6,800 |
+| Gas charging (Labour) | ₹1,200 | ₹900 |
+| Visit charge (Labour) | ₹350 | ₹350 |
+| **Total** | **₹8,350** | **₹8,050** |
+
+Hand calculation:
+
+₹6,800 + ₹900 + ₹350 = ₹8,050.
+
+Expected approved repair amount: **₹8,050**.
+
+#### Case 2 — Replacement Voucher (Sample Voucher Advice)
+
+- Invoice value: ₹32,990
+- Appliance age: 26 months
+- Depreciation percentage: 65%
+- Depreciated value: ₹32,990 × 65% = ₹21,443.50
+- Amount already paid: ₹2,350
+- Voucher before rounding: ₹21,443.50 − ₹2,350 = ₹19,093.50
+- Expected voucher after whole-rupee rounding: **₹19,094**.
+
+#### Case 3 — Internal Test Case (Pending Client Review)
+
+- Invoice value: ₹20,000
+- Appliance age: 18 months
+- Depreciation percentage: 80%
+- Depreciated value: ₹20,000 × 80% = ₹16,000
+- BER threshold: ₹16,000 × 70% = ₹11,200
+- Parts payable: ₹8,000
+- Labour payable: ₹2,500
+- Total estimate: ₹10,500
+- Previous payments: ₹6,000
+- Remaining invoice limit: ₹20,000 − ₹6,000 = ₹14,000
+- Since ₹10,500 does not exceed ₹11,200, the estimate does not meet the BER condition.
+- Expected payable: min(₹10,500, ₹14,000) = **₹10,500**.
+
+This is an internal test case and is not yet confirmed by the client.
+
+**Open clarification:** The client must confirm the exact rounding tie-breaking mode and the line-level payable rules before final acceptance.
