@@ -25,10 +25,8 @@ public class ClaimCalculationController {
         this.calculator = calculator;
     }
 
-    @PostMapping("/{claimId}/calculation")
-    public CalculationResponse calculate(
-            @PathVariable Long claimId,
-            @RequestBody CalculationRequest request,
+    private void checkClaimAccess(
+            Long claimId,
             Authentication authentication) {
 
         Integer count = jdbc.queryForObject("""
@@ -48,6 +46,16 @@ public class ClaimCalculationController {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Claim not found");
         }
+    }
+
+    // Existing repair calculation API
+    @PostMapping("/{claimId}/calculation")
+    public CalculationResponse calculate(
+            @PathVariable Long claimId,
+            @RequestBody CalculationRequest request,
+            Authentication authentication) {
+
+        checkClaimAccess(claimId, authentication);
 
         if (request.lines() == null || request.lines().isEmpty()) {
             throw new ResponseStatusException(
@@ -63,10 +71,86 @@ public class ClaimCalculationController {
                     RoundingMode.HALF_UP
             );
 
+            BigDecimal depreciatedValue = null;
+            BigDecimal berThreshold = null;
+            Boolean beyondEconomicalRepair = null;
+
+            if (request.applianceAgeMonths() != null) {
+
+                depreciatedValue =
+                        calculator.calculateDepreciatedValue(
+                                request.invoiceAmount(),
+                                request.applianceAgeMonths()
+                        );
+
+                berThreshold =
+                        calculator.calculateBerThreshold(
+                                depreciatedValue
+                        );
+
+                BigDecimal repairEstimate = request.lines()
+                        .stream()
+                        .map(ClaimPayableCalculator.EstimateLine::estimatedAmount)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+                beyondEconomicalRepair =
+                        calculator.isBeyondEconomicalRepair(
+                                repairEstimate,
+                                depreciatedValue
+                        );
+            }
+
             return new CalculationResponse(
                     claimId,
                     result.lines(),
-                    result.totalPayable()
+                    result.totalPayable(),
+                    depreciatedValue,
+                    berThreshold,
+                    beyondEconomicalRepair
+            );
+
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    exception.getMessage()
+            );
+        }
+    }
+
+    // New replacement voucher API
+    @PostMapping("/{claimId}/replacement-voucher")
+    public ReplacementVoucherResponse calculateReplacementVoucher(
+            @PathVariable Long claimId,
+            @RequestBody ReplacementVoucherRequest request,
+            Authentication authentication) {
+
+        checkClaimAccess(claimId, authentication);
+
+        if (request.applianceAgeMonths() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Appliance age is required");
+        }
+
+        try {
+            BigDecimal depreciatedValue =
+                    calculator.calculateDepreciatedValue(
+                            request.invoiceAmount(),
+                            request.applianceAgeMonths()
+                    );
+
+            BigDecimal voucher =
+                    calculator.calculateReplacementVoucher(
+                            depreciatedValue,
+                            request.alreadyPaid(),
+                            RoundingMode.HALF_UP
+                    );
+
+            return new ReplacementVoucherResponse(
+                    claimId,
+                    depreciatedValue,
+                    request.alreadyPaid(),
+                    voucher
             );
 
         } catch (IllegalArgumentException exception) {
@@ -80,12 +164,29 @@ public class ClaimCalculationController {
     public record CalculationRequest(
             BigDecimal invoiceAmount,
             BigDecimal alreadyPaid,
-            List<ClaimPayableCalculator.EstimateLine> lines
+            List<ClaimPayableCalculator.EstimateLine> lines,
+            Integer applianceAgeMonths
     ) {}
 
     public record CalculationResponse(
             Long claimId,
             List<ClaimPayableCalculator.LinePayable> lines,
-            BigDecimal totalPayable
+            BigDecimal totalPayable,
+            BigDecimal depreciatedValue,
+            BigDecimal berThreshold,
+            Boolean beyondEconomicalRepair
+    ) {}
+
+    public record ReplacementVoucherRequest(
+            BigDecimal invoiceAmount,
+            BigDecimal alreadyPaid,
+            Integer applianceAgeMonths
+    ) {}
+
+    public record ReplacementVoucherResponse(
+            Long claimId,
+            BigDecimal depreciatedValue,
+            BigDecimal alreadyPaid,
+            BigDecimal replacementVoucher
     ) {}
 }
