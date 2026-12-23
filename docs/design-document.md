@@ -352,6 +352,34 @@ The total paid must include previous payments relevant to the plan.
 - Total payments on a plan, including repair payments, must never exceed the original invoice value.
 - The server must check the remaining payable limit before approving a payment.
 - Concurrent approvals must not cause the plan's total payments to exceed the invoice value.
+### 9.5.1 Repair Payable Calculation Rules
+
+- A repair estimate consists of individual parts and labour lines.
+- Each line must contain a description, estimated amount, and approved amount.
+- The approved amount for a line must not exceed its estimated amount.
+- The server must calculate and return the payable amount separately for each claim line.
+- The total repair payable is the sum of the approved payable amounts of all claim lines.
+- The server must validate the total payable against the remaining payment limit of the plan.
+- The remaining payment limit is calculated as the original invoice value minus the total amount already paid under the plan.
+- The BRD states that if the repair estimate exceeds 70% of the appliance's depreciated value, the claim must be classified as Beyond Economical Repair (BER), and repair approval is not allowed.
+- The exact client-approved line-level payable formula and the handling of cases where the remaining payment limit is lower than the approved repair amount require confirmation.
+
+### 9.5.2 Depreciation and Replacement Voucher Rules
+
+- Depreciation is based on the appliance age at the date of fault.
+- The applicable depreciation percentages are:
+  - Up to 12 months: 100%
+  - Above 12 and up to 24 months: 80%
+  - Above 24 and up to 36 months: 65%
+  - Above 36 and up to 48 months: 50%
+  - Above 48 months: 40%
+- Depreciated value is calculated by multiplying the original invoice value by the applicable depreciation percentage.
+- Replacement voucher value is calculated by subtracting the total amount already paid under the plan from the depreciated value.
+- The replacement voucher amount must not be negative.
+- Total payments under the plan, including repair payments and replacement voucher payments, must never exceed the original invoice value.
+- The applicable depreciation calculation and voucher rounding must follow the documented rounding rule.
+
+
 
 ### 9.6 Rounding Rule
 
