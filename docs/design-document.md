@@ -486,3 +486,34 @@ The unique constraint on company, source file and source row number prevented du
 
 **Status:** Import repeatability verified for the same source file and company.  
 **Note:** Import currently uses insert-only duplicate handling; changed source data under the same filename is not automatically updated.
+## 9.11 Client Data Report Repeatability Test
+
+**Test Date:** 23 December 2026  
+**Source File:** SAS_PLANS_19NOV.csv
+
+### Report Files
+
+- First load report: `backend/target/load1.csv`
+- Second load report: `backend/target/load2.csv`
+
+Both reports were generated from the same source CSV file.
+
+### Test Results
+
+| Validation | Result |
+|---|---|
+| Source rows | 24,606 |
+| LOADED | 19,569 |
+| CORRECTED | 3,303 |
+| LEFT_OUT | 1,734 |
+| Loaded + Corrected | 22,872 |
+| Source rows − Left Out | 22,872 |
+| Report 1 and Report 2 identical | PASS |
+| Database duplicate prevention | PASS |
+| Maven test build | BUILD SUCCESS |
+
+Both reports were generated successfully and confirmed identical using automated JUnit assertions.
+
+**Final Status: PASS**
+
+The client file loads consistently on repeated runs, database rows remain unchanged on re-import, and report counts match the source file row count minus left-out rows.
