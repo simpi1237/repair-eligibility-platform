@@ -40,11 +40,7 @@ class ClaimPayableCalculatorTest {
                 RoundingMode.HALF_UP
         );
 
-        assertEquals(
-                new BigDecimal("8050"),
-                result.totalPayable()
-        );
-
+        assertEquals(new BigDecimal("8050"), result.totalPayable());
         assertEquals(3, result.lines().size());
     }
 
@@ -58,10 +54,7 @@ class ClaimPayableCalculatorTest {
                         RoundingMode.HALF_UP
                 );
 
-        assertEquals(
-                new BigDecimal("19094"),
-                result
-        );
+        assertEquals(new BigDecimal("19094"), result);
     }
 
     @Test
@@ -85,9 +78,44 @@ class ClaimPayableCalculatorTest {
                 RoundingMode.HALF_UP
         );
 
+        assertEquals(new BigDecimal("10500"), result.totalPayable());
+    }
+
+    @Test
+    void shouldCalculateDepreciatedValueBasedOnApplianceAge() {
+
+        BigDecimal result =
+                calculator.calculateDepreciatedValue(
+                        new BigDecimal("32990"),
+                        26
+                );
+
         assertEquals(
-                new BigDecimal("10500"),
-                result.totalPayable()
+                0,
+                result.compareTo(new BigDecimal("21443.50"))
         );
+    }
+
+    @Test
+    void shouldCalculateBerThreshold() {
+
+        BigDecimal result =
+                calculator.calculateBerThreshold(
+                        new BigDecimal("16000")
+                );
+
+        assertEquals(new BigDecimal("11200.00"), result);
+    }
+
+    @Test
+    void shouldIdentifyRepairAsBeyondEconomicalRepair() {
+
+        boolean result =
+                calculator.isBeyondEconomicalRepair(
+                        new BigDecimal("12000"),
+                        new BigDecimal("16000")
+                );
+
+        assertEquals(true, result);
     }
 }

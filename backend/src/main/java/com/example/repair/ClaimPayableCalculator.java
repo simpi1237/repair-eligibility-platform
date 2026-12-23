@@ -72,6 +72,57 @@ public class ClaimPayableCalculator {
                 roundedTotal
         );
     }
+    public BigDecimal calculateDepreciatedValue(
+            BigDecimal invoiceAmount,
+            int applianceAgeMonths) {
+
+        validateMoney(invoiceAmount, "Invoice amount");
+
+        if (applianceAgeMonths < 0) {
+            throw new IllegalArgumentException(
+                    "Appliance age cannot be negative");
+        }
+
+        BigDecimal depreciationPercentage;
+
+        if (applianceAgeMonths <= 12) {
+            depreciationPercentage = new BigDecimal("100");
+        } else if (applianceAgeMonths <= 24) {
+            depreciationPercentage = new BigDecimal("80");
+        } else if (applianceAgeMonths <= 36) {
+            depreciationPercentage = new BigDecimal("65");
+        } else if (applianceAgeMonths <= 48) {
+            depreciationPercentage = new BigDecimal("50");
+        } else {
+            depreciationPercentage = new BigDecimal("40");
+        }
+
+        return invoiceAmount
+                .multiply(depreciationPercentage)
+                .divide(new BigDecimal("100"));
+    }
+
+    public BigDecimal calculateBerThreshold(
+            BigDecimal depreciatedValue) {
+
+        validateMoney(depreciatedValue, "Depreciated value");
+
+        return depreciatedValue
+                .multiply(new BigDecimal("0.70"));
+    }
+
+    public boolean isBeyondEconomicalRepair(
+            BigDecimal repairEstimate,
+            BigDecimal depreciatedValue) {
+
+        validateMoney(repairEstimate, "Repair estimate");
+        validateMoney(depreciatedValue, "Depreciated value");
+
+        BigDecimal berThreshold =
+                calculateBerThreshold(depreciatedValue);
+
+        return repairEstimate.compareTo(berThreshold) > 0;
+    }
 
     public BigDecimal calculateReplacementVoucher(
             BigDecimal depreciatedValue,
