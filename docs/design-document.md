@@ -446,3 +446,43 @@ Expected approved repair amount: **₹8,050**.
 This is an internal test case and is not yet confirmed by the client.
 
 **Open clarification:** The client must confirm the exact rounding tie-breaking mode and the line-level payable rules before final acceptance.
+## 9.10 Client Data Import Repeatability Verification
+
+**Source File:** SAS_PLANS_19NOV.csv  
+**Total Source Rows:** 24,606  
+**Database:** PostgreSQL 16.16  
+**Import Table:** client_data_import_row
+
+### First Import
+
+The client CSV file was imported successfully into the database.
+
+| Status | Rows |
+|---|---:|
+| LOADED | 19,569 |
+| CORRECTED | 3,303 |
+| LEFT_OUT | 1,734 |
+| Total | 24,606 |
+
+New rows inserted: 24,606  
+Total rows stored: 24,606
+
+### Second Import
+
+The same source file was imported again without clearing the database.
+
+New rows inserted: 0  
+Total rows stored: 24,606
+
+The unique constraint on company, source file and source row number prevented duplicate records.
+
+### Verification Results
+
+- Source CSV row count matches the database import row count.
+- Database status counts match the generated row report.
+- LOADED + CORRECTED + LEFT_OUT = 24,606.
+- Re-importing the same file did not create duplicate records.
+- Repeat import test passed.
+
+**Status:** Import repeatability verified for the same source file and company.  
+**Note:** Import currently uses insert-only duplicate handling; changed source data under the same filename is not automatically updated.
