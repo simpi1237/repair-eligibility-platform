@@ -517,3 +517,84 @@ Both reports were generated successfully and confirmed identical using automated
 **Final Status: PASS**
 
 The client file loads consistently on repeated runs, database rows remain unchanged on re-import, and report counts match the source file row count minus left-out rows.
+## 9.12 Concurrent Claim Number Generation
+
+### Claim Number Format
+
+Claim numbers will follow this format:
+
+`BR001/2026-2027/000001`
+
+- `BR001`: Branch code
+- `2026-2027`: Financial year
+- `000001`: Sequential claim number, padded to six digits
+
+### Number Generation Strategy
+
+The system will use a database-backed locked counter table instead of a database sequence.
+
+The counter will be maintained separately for each branch and financial year.
+
+During claim registration, the system will lock the relevant counter row,
+increment the counter, generate the claim number, and save the claim
+within the same database transaction.
+
+This approach is selected to prevent duplicate claim numbers during
+concurrent registrations and to avoid gaps caused by rolled-back
+counter increments.
+
+### Concurrency Test
+
+An automated test will execute 20 parallel claim registrations
+for the same branch and financial year.
+
+Expected results:
+
+- All 20 registrations succeed.
+- All 20 claims receive a claim number.
+- No duplicate claim numbers are generated.
+- The generated sequential numbers are consecutive without gaps.
+- The test passes on repeated Maven test runs.
+
+**Status:** Design documented – implementation and testing pending.
+## 9.13 Claim Document Upload and Validation
+
+### Allowed Document Formats
+
+The system will accept the following document formats:
+
+- PDF (`.pdf`)
+- JPEG images (`.jpg`, `.jpeg`)
+- PNG images (`.png`)
+
+### Upload Size Limit
+
+- Maximum file size: 8 MB per document.
+- Files exceeding the limit will be rejected with an appropriate error.
+- Server-side validation will verify actual file content using Apache Tika instead of trusting the file extension or client-provided MIME type.
+
+### Required Documents by Claim Type
+
+| Claim Type | Required Documents |
+|---|---|
+| EW | INVOICE, SERIAL_PLATE, FAULT_PHOTO |
+| ADLD | INVOICE, SERIAL_PLATE, DAMAGE_PHOTO |
+| COMBO | INVOICE, SERIAL_PLATE, FAULT_PHOTO or DAMAGE_PHOTO |
+
+### Claim Stage Validation
+
+- A claim cannot proceed to UNDER_REVIEW until all required documents for its claim type have been uploaded.
+- Missing required documents will block the stage transition.
+- Invalid file types and oversized files will be rejected by server-side validation.
+
+### Validation Tests
+
+- Allowed file type within size limit: Accepted.
+- Incorrect file type: Rejected.
+- File exceeding 8 MB: Rejected.
+- Missing required documents: Claim stage transition blocked.
+- All required documents uploaded: Claim stage transition allowed.
+
+**Status:** Document upload validation and required-document enforcement implemented and tested.
+
+:::
