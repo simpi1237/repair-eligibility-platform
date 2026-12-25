@@ -598,3 +598,11 @@ The system will accept the following document formats:
 **Status:** Document upload validation and required-document enforcement implemented and tested.
 
 :::
+## Claim Number Generation
+
+- Claim numbers are generated separately for each branch and financial year.
+- Format: `BRANCH_CODE/FINANCIAL_YEAR/SEQUENCE`
+- Example: `BR001/2026-2027/000001`
+- A database counter table stores the last sequence number for each company, branch, and financial year.
+- Sequence increments are performed atomically inside a database transaction to prevent duplicate claim numbers during concurrent registrations.
+- A concurrency test registers 20 claims in parallel and verifies that all 20 claim numbers are unique and consecutive.
